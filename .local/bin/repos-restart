@@ -1,0 +1,5 @@
+#!/bin/zsh
+find ~/repos -name docker-compose.yaml | xargs dirname | xargs realpath | xargs -I{} sh -c '
+cd {} && 
+docker compose up -d --force-recreate
+'

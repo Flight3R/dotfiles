@@ -1,11 +1,10 @@
 #!/bin/zsh
-# find . -name docker-compose.yaml | xargs grep -l 'latest' | xargs dirname | xargs realpath
-xargs -I{} sh -c '
+grep -Rl 'latest' ~/repos/**/docker-compose.yaml | xargs dirname | xargs realpath | xargs -I{} sh -c '
 cd {} &&
-docker compose pull && 
-docker compose restart'<<EOF
-/repositories/arr_suite
-/repositories/pihole
-/repositories/firewall
-/repositories/echoserver
-EOF
+docker compose pull
+'
+
+grep -Rl 'latest' ~/repos/**/Dockerfile | xargs dirname | xargs realpath | xargs -I{} sh -c '
+cd {} &&
+docker compose build
+'
