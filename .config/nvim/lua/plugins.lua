@@ -9,7 +9,8 @@ return {
         keys = {
             { "fr", function() require("telescope.builtin").oldfiles() end, desc = "Find Recent Files" },
             { "ff", function() require("telescope.builtin").find_files() end, desc = "Fuzzy find files" },
-            { "fg", function() require("telescope").extensions.live_grep_args.live_grep_args() end, desc = "Live grep" },
+            { "fg", function() require("telescope-live-grep-args.shortcuts").grep_word_under_cursor() end, mode = "n", desc = "Live grep word under cursor" },
+            { "fg", function() require("telescope-live-grep-args.shortcuts").grep_visual_selection() end, mode = "x", desc = "Live grep visual selection" },
             { "gr", function() require("telescope.builtin").lsp_references() end, desc = "Show LSP references" },
             { "gd", function() require("telescope.builtin").lsp_definitions() end, desc = "Go to definition" },
             { "<leader><Tab>", function() require("telescope.builtin").buffers() end, desc = "Show buffers" },
@@ -38,52 +39,6 @@ return {
             },
         },
     },
-    { "williamboman/mason-lspconfig.nvim" },
-    {
-        "olimorris/codecompanion.nvim",
-        version = "^19.0.0",
-        cmd = {
-            "CodeCompanion",
-            "CodeCompanionActions",
-            "CodeCompanionChat",
-            "CodeCompanionCLI",
-            "CodeCompanionCmd",
-        },
-        dependencies = {
-            { "nvim-lua/plenary.nvim", branch = "master" },
-            {
-                "nvim-treesitter/nvim-treesitter",
-                branch = "master",
-                build = ":TSUpdate",
-                opts = {
-                    ensure_installed = { "yaml" },
-                },
-            },
-        },
-        opts = {
-            interactions = {
-                cli = {
-                    agent = "codex",
-                    agents = {
-                        codex = {
-                            cmd = "codex",
-                            args = {},
-                            description = "OpenAI Codex CLI",
-                            provider = "terminal",
-                        },
-                    },
-                },
-            },
-        },
-        keys = {
-            { "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI: actions" },
-            { "<leader>ac", "<cmd>CodeCompanionChat Toggle<cr>", mode = { "n", "v" }, desc = "AI: toggle chat" },
-            { "<leader>ai", ":CodeCompanion ", mode = { "n", "v" }, desc = "AI: inline prompt" },
-            { "<leader>al", "<cmd>CodeCompanionCLI<cr>", desc = "AI: open Codex CLI" },
-            { "<leader>ad", "<cmd>CodeCompanionChat Add<cr>", mode = "v", desc = "AI: add selection to chat" },
-        },
-    },
-
     -- Dont know why this
 --    { "hrsh7th/nvim-cmp" }, -- The completion plugin
 --    { "hrsh7th/cmp-buffer" }, -- Buffer completions
@@ -97,7 +52,7 @@ return {
         event = "VeryLazy",
         keys = {
             { "tg", "<cmd>GitBlameToggle<cr>", desc = "Toggle Git blame line" },
-            { "gb", "<cmd>GitBlameOpenCommitURL<cr>", desc = "Open Git commit URL" },
+            { "gb", "<cmd>GitBlameCopyCommitURL<cr><cmd>echo 'Commit URL copied.'<cr>", desc = "Copy commit URL" },
         },
         opts = {
             enabled = true,
