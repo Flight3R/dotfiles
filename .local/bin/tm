@@ -1,5 +1,5 @@
 #!/bin/zsh
-
+export LC_ALL=C.UTF-8
 if tmux has-session 2>/dev/null; then
     tmux attach
 else
