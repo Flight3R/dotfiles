@@ -40,6 +40,12 @@ autoload -z edit-command-line
 zle -N edit-command-line
 bindkey "^X^E" edit-command-line
 
+# Git branch in prompt
+autoload -Uz vcs_info
+precmd() { vcs_info }
+setopt prompt_subst
+zstyle ":vcs_info:git:*" formats "(%b)"
+
 # Color definitions
 RED="%F{red}"
 YELLOW="%F{yellow}"
@@ -48,13 +54,7 @@ GREEN="%F{green}"
 MAGENTA="%F{magenta}"
 RESET="%f"
 # Default prompt (override in .zshrc.local file)
-PROMPT="%B${RED}[${RESET}${BLUE}%n@%m${RESET} (%*) %~${RED}]${RESET}${vcs_info_msg_0_} > %b"
-
-# Git branch in prompt
-autoload -Uz vcs_info
-precmd() { vcs_info }
-setopt prompt_subst
-zstyle ":vcs_info:git:*" formats "(%b)"
+PROMPT="%B${RED}[${RESET}${BLUE}%n@%m${RESET} (%*) %~${RED}]${vcs_info_msg_0_}${RESET} > %b"
 
 # Auto resume job in background after ctrl+z
 autoload -Uz add-zsh-hook
