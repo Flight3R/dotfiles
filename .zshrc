@@ -46,6 +46,26 @@ precmd() { vcs_info }
 setopt prompt_subst
 zstyle ":vcs_info:git:*" formats "(%b)"
 
+# Git branch switcher
+git_switch_interactive() {
+  if (( $# > 0 )); then
+    git switch "$@"
+    return
+  fi
+
+  local branches branch
+  branches=$(git branch --format='%(refname:short)') || return 1
+
+  if [[ -z "$branches" ]]; then
+    print -u2 -- "No local branches found."
+    return 1
+  fi
+
+  branch=$(fzf --prompt='Select a branch> ' <<< "$branches") || return
+  git switch -- "$branch"
+}
+
+
 # Color definitions
 RED="%F{red}"
 YELLOW="%F{yellow}"
@@ -71,7 +91,7 @@ add-zsh-hook precmd _auto_bg_stopped_job
 # GIT ALIASES
 alias gal="alias | grep -E 'git [a-z]+.*[^'\'']'"
 alias gre="git restore"
-alias gsw="git switch"
+alias gsw='git_switch_interactive'
 alias gb="git branch"
 alias ga="git add"
 alias gs="git status"
