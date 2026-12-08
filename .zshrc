@@ -67,6 +67,30 @@ cd_repo_interactive() {
 }
 alias cdr=cd_repo_interactive
 
+# Ghostty tmux notifications on command completion
+if [[ -n ${TMUX-} ]]; then
+  autoload -Uz add-zsh-hook
+
+  tmux_notify() {
+    local esc=$'\e' notification=$'\ePtmux;\e\e]9;Polecenie zakończone\a\e\\'
+    case "$(tmux display-message -p '#{client_termname}')" in
+      tmux*|screen*) notification=$'\ePtmux;'"${notification//$esc/$esc$esc}"$'\e\\' ;;
+    esac
+    unset _ghostty_tmux_pending
+    builtin printf '%s' "$notification"
+  }
+
+  _ghostty_tmux_preexec() { _ghostty_tmux_pending=1; }
+
+  _ghostty_tmux_precmd() {
+    [[ -n ${_ghostty_tmux_pending-} ]] || return 0
+    tmux_notify
+  }
+
+  add-zsh-hook preexec _ghostty_tmux_preexec
+  add-zsh-hook precmd _ghostty_tmux_precmd
+fi
+
 # Color definitions
 RED="%F{red}"
 YELLOW="%F{yellow}"
