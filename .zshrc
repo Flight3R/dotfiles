@@ -46,25 +46,26 @@ precmd() { vcs_info }
 setopt prompt_subst
 zstyle ":vcs_info:git:*" formats "(%b)"
 
-# Git branch switcher
+# Interactive git branch switcher
 git_switch_interactive() {
-  if (( $# > 0 )); then
-    git switch "$@"
-    return
+  if (( $# == 0 )); then
+    local branch
+    branch=$(git branch --format='%(refname:lstrip=2)' |
+      fzf --exit-0 --height='~40%' --layout=reverse) || return
+    set -- -- "$branch"
   fi
-
-  local branches branch
-  branches=$(git branch --format='%(refname:short)') || return 1
-
-  if [[ -z "$branches" ]]; then
-    print -u2 -- "No local branches found."
-    return 1
-  fi
-
-  branch=$(fzf --prompt='Select a branch> ' <<< "$branches") || return
-  git switch -- "$branch"
+  git switch "$@"
 }
+alias gsw=git_switch_interactive
 
+# Interactive repo switcher
+cd_repo_interactive() {
+  local entry
+  entry=$({ print './'; command ls -1Ap ~/repos; } |
+    fzf --height='~40%' --layout=reverse) || return
+  builtin cd -- "$HOME/repos/$entry"
+}
+alias cdr=cd_repo_interactive
 
 # Color definitions
 RED="%F{red}"
@@ -97,7 +98,7 @@ alias ga="git add"
 alias gs="git status"
 alias gd="git diff"
 alias gl="git log -3 --name-only"
-alias gg="git log --graph --oneline -10"
+alias gg="git log --graph --branches --oneline -10"
 alias gcm="git commit"
 alias gr="git rebase"
 alias gfo="git fetch origin"
@@ -124,7 +125,7 @@ alias dfpl="dotfiles pull"
 alias dfbc="dotfiles branch --show-current"
 
 # MISC ALIASES
-alias cdr="cd ~/repos"
+#alias cdr="cd ~/repos"
 alias se="source venv/bin/activate"
 alias ip="ip -c"
 # -G color output, -F slash after pathname, -q force printing ? for non graphic chars
